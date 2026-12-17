@@ -32,10 +32,22 @@ function AppContent() {
   useEffect(() => {
     if (currentView === 'service-detail' && activeProductId) {
       updateMetaTags(`services/${activeProductId}`);
+    } else if (currentView === 'product' && activeProductId) {
+      const readableName = activeProductId
+        .replace(/-/g, ' ')
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+      updateMetaTags(`product/${activeProductId}`, {
+        title: `${readableName} | Station Metalworks`,
+        description: `Configure and order ${readableName} direct from Station Metalworks with custom architectural finishes and precision mounting hardware.`,
+        canonicalPath: `/product/${activeProductId}`,
+        ogType: 'product'
+      });
     } else if (currentView === 'shop') {
       updateMetaTags('shop');
     } else if (currentView === 'services') {
       updateMetaTags('services');
+    } else if (currentView === 'portfolio') {
+      updateMetaTags('portfolio');
     } else if (currentView === 'community') {
       updateMetaTags('community');
     } else if (currentView === 'about') {
@@ -49,9 +61,16 @@ function AppContent() {
 
   useEffect(() => {
     const handleHashChange = () => {
+      if (window.location.pathname !== '/' && window.location.hash.startsWith('#/')) {
+        window.history.replaceState(null, '', '/' + window.location.hash);
+      }
+
       let hash = window.location.hash;
-      if (!hash && window.location.pathname && window.location.pathname !== '/') {
-        hash = '#' + window.location.pathname;
+      const cleanPathname = (window.location.pathname || '/')
+        .replace(/\/index\.html$/i, '')
+        .replace(/\/+$/, '');
+      if ((!hash || hash === '#') && cleanPathname && cleanPathname !== '/') {
+        hash = '#' + cleanPathname;
       }
       
       // Normalize hashes that might omit the leading slash
@@ -118,7 +137,11 @@ function AppContent() {
     handleHashChange();
 
     window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', handleHashChange);
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('popstate', handleHashChange);
+    };
   }, []);
 
   return (

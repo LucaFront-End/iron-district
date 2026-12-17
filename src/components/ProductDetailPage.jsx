@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useWix } from '../context/WixContext';
 import { deriveProductCategory } from '../services/wixClient';
+import { updateMetaTags } from '../services/seoConfig';
 import { motion, AnimatePresence } from 'framer-motion';
 import ProductRichDescription from './ProductRichDescription';
 import { 
@@ -592,6 +593,29 @@ export default function ProductDetailPage({ productId }) {
     }
     return ['/logo.png'];
   }, [product, formatWixImage]);
+
+  // Sync dynamic product SEO title, description, image & clean canonical URL
+  useEffect(() => {
+    if (!product) return;
+    const slugOrId = product.slug || product._id || productId;
+    const rawDesc = product.description
+      ? product.description.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim()
+      : '';
+    const priceLabel =
+      product.priceData?.formatted?.price ||
+      (typeof product.priceData?.price === 'number' ? `$${product.priceData.price.toFixed(2)}` : '');
+    const description = rawDesc
+      ? `${product.name}${priceLabel ? ` (${priceLabel})` : ''} — ${rawDesc}`.slice(0, 280)
+      : `Order ${product.name}${priceLabel ? ` (${priceLabel})` : ''} direct from Station Metalworks. Custom architectural metal fabrication, precision finishes, and mounting hardware included.`;
+
+    updateMetaTags(`product/${slugOrId}`, {
+      title: `${product.name} | Station Metalworks`,
+      description,
+      canonicalPath: `/product/${slugOrId}`,
+      image: mediaItems[0] || '/logo.png',
+      ogType: 'product'
+    });
+  }, [product, productId, mediaItems]);
 
   // Related products from same category
   const relatedProducts = useMemo(() => {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
+import { updateMetaTags } from '../services/seoConfig';
 import { 
   Building2, Layers, ShieldCheck, Sparkles, MapPin, 
   ArrowRight, Maximize2, X, CheckCircle2, MessageCircle, 
@@ -15,6 +16,7 @@ export default function PortfolioPage() {
   const [selectedProject, setSelectedProject] = useState(null);
 
   useEffect(() => {
+    updateMetaTags('portfolio');
     window.scrollTo(0, 0);
   }, []);
 
